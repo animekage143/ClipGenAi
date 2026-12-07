@@ -16,7 +16,7 @@ _model = None
 def get_model():
     global _model
     if _model is None:
-        _model = WhisperModel(os.getenv('WHISPER_MODEL', 'small'), device=os.getenv('WHISPER_DEVICE', 'cpu'), compute_type=os.getenv('WHISPER_COMPUTE_TYPE', 'int8'))
+        _model = WhisperModel(os.getenv('WHISPER_MODEL', 'tiny'), device=os.getenv('WHISPER_DEVICE', 'cpu'), compute_type=os.getenv('WHISPER_COMPUTE_TYPE', 'int8'))
     return _model
 
 def run(cmd):
@@ -28,7 +28,7 @@ def duration(path):
     return float(run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(path)]))
 
 def transcribe(path):
-    segments, info = get_model().transcribe(str(path), beam_size=5, vad_filter=True)
+    segments, info = get_model().transcribe(str(path), beam_size=1, vad_filter=True)
     rows = [{'start':float(s.start),'end':float(s.end),'text':(s.text or '').strip()} for s in segments if (s.text or '').strip()]
     return rows, info.language or 'unknown'
 
